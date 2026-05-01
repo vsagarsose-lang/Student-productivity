@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Productivity Website</title>
+    <style>
+        :root {
+            --bg: #05060a;
+            --bg-2: #0a1020;
+            --panel: rgba(13, 19, 35, 0.78);
+            --panel-solid: #11182b;
+            --text: #f7f8fb;
+            --muted: #aeb8ca;
+            --soft: #79869e;
+            --red: #ff3148;
+            --blue: #315cff;
+            --cyan: #58d5ff;
+            --green: #6dffb4;
+            --line: rgba(255, 255, 255, 0.12);
+            --line-2: rgba(255, 255, 255, 0.2);
+            --shadow: 0 26px 80px rgba(0, 0, 0, 0.38);
+            --shadow-red: 0 20px 48px rgba(255, 49, 72, 0.28);
+            --radius-lg: 28px;
+            --radius-md: 18px;
+            --radius-sm: 12px;
+            --nav-height: 82px;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; scroll-padding-top: var(--nav-height); }
+
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(255, 49, 72, 0.16), transparent 31%),
+                radial-gradient(circle at top right, rgba(49, 92, 255, 0.24), transparent 35%),
+                linear-gradient(135deg, #020308 0%, #071023 48%, #05060a 100%);
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+            background-size: 54px 54px;
+            mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 86%);
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                linear-gradient(120deg, rgba(255, 49, 72, 0.06), transparent 24%),
+                linear-gradient(300deg, rgba(88, 213, 255, 0.06), transparent 30%);
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button, input, textarea { font: inherit; }
+        ::selection { color: #ffffff; background: var(--red); }
+
+        .site-shell { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+
+        .section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 0 82px;
+            opacity: 0;
+            transform: translateY(42px);
+            transition: opacity 900ms var(--ease), transform 900ms var(--ease);
+        }
+
+        .section.is-visible { opacity: 1; transform: translateY(0); }
+
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .section-label::before {
+            content: "";
+            width: 34px;
+            height: 2px;
+            border-radius: 999px;
+            background: var(--red);
+            box-shadow: 0 0 26px rgba(255, 49, 72, 0.7);
+        }
+
+        .section-title {
+            max-width: 920px;
+            font-size: clamp(3rem, 8vw, 7.2rem);
+            font-weight: 900;
+            line-height: 0.96;
+        }
+
+        .section-copy {
+            max-width: 690px;
+            margin-top: 24px;
+            color: var(--muted);
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            line-height: 1.75;
+        }
+
+        .glass-panel {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .redirect-button, .secondary-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 54px;
+            padding: 0 24px;
+            border-radius: 999px;
+            color: #ffffff;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 240ms ease, box-shadow 240ms ease, background 240ms ease;
+        }
+
+        .redirect-button {
+            border: 0;
+            background: var(--red);
+            box-shadow: var(--shadow-red);
+        }
+
+        .secondary-link {
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .redirect-button:hover { transform: translateY(-3px); background: #ff4e62; box-shadow: 0 26px 60px rgba(255, 49, 72, 0.34); }
+        .secondary-link:hover { transform: translateY(-3px); background: rgba(255, 255, 255, 0.12); }
+
+        /* Nav */
+        .top-nav {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            z-index: 50;
+            width: min(1180px, calc(100% - 32px));
+            min-height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 10px 12px 10px 20px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: rgba(3, 5, 11, 0.76);
+            box-shadow: 0 18px 60px rgba(0, 0, 0, 0.36);
+            backdrop-filter: blur(20px);
+            transform: translateX(-50%);
+        }
+
+        .logo { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 0.95rem; font-weight: 900; }
+
+        .logo-mark {
+            width: 34px; height: 34px;
+            display: grid; place-items: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--red), #a314ff);
+            box-shadow: 0 0 28px rgba(255, 49, 72, 0.42);
+        }
+
+        .nav-links { display: flex; align-items: center; gap: 8px; }
+
+        .nav-links a {
+            padding: 12px 16px;
+            border-radius: 999px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 800;
+            transition: color 220ms ease, background 220ms ease, transform 220ms ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active-link {
+            color: var(--text);
+            background: rgba(255, 49, 72, 0.18);
+            transform: translateY(-2px);
+        }
+
+        /* Home */
+        .home-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+            gap: clamp(34px, 7vw, 86px);
+            align-items: center;
+        }
+
+        .hero-quote {
+            position: relative;
+            max-width: 920px;
+            font-size: clamp(2.4rem, 6vw, 6rem);
+            font-weight: 900;
+            line-height: 1.02;
+        }
+
+        .hero-quote::before {
+            content: open-quote;
+            position: absolute;
+            left: -0.18em; top: -0.34em;
+            color: rgba(255, 49, 72, 0.22);
+            font-size: 2.4em;
+        }
+
+        .hero-subtitle { max-width: 640px; margin-top: 30px; color: var(--muted); font-size: clamp(1rem, 2vw, 1.28rem); line-height: 1.7; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+
+        .hero-card { position: relative; min-height: 470px; padding: 28px; border-radius: var(--radius-lg); overflow: hidden; }
+
+        .hero-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(160deg, rgba(255, 49, 72, 0.2), transparent 45%),
+                radial-gradient(circle at top right, rgba(88, 213, 255, 0.24), transparent 42%);
+        }
+
+        .focus-widget { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+        .focus-number { font-size: clamp(5rem, 10vw, 8rem); font-weight: 900; line-height: 0.85; }
+        .focus-caption { max-width: 300px; color: var(--muted); font-size: 1rem; line-height: 1.65; }
+        .focus-lines { display: grid; gap: 12px; }
+
+        .focus-lines span {
+            display: block; height: 12px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12); overflow: hidden;
+        }
+
+        .focus-lines span::before {
+            content: ""; display: block; height: 100%; border-radius: inherit;
+            background: linear-gradient(90deg, var(--red), var(--cyan));
+            animation: linePulse 4s ease-in-out infinite;
+        }
+
+        .focus-lines span:nth-child(1)::before { width: 86%; }
+        .focus-lines span:nth-child(2)::before { width: 64%; animation-delay: 400ms; }
+        .focus-lines span:nth-child(3)::before { width: 74%; animation-delay: 800ms; }
+
+        @keyframes linePulse {
+            0%, 100% { transform: translateX(-12%); }
+            50% { transform: translateX(8%); }
+        }
+
+        /* Tasks */
+        .task-header { display: flex; align-items: end; justify-content: space-between; gap: 26px; margin-bottom: 38px; }
+        .task-header .section-copy { max-width: 480px; margin-top: 0; }
+
+        .task-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+
+        .task-item {
+            min-height: 210px;
+            display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            background: rgba(12, 18, 34, 0.78);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.26);
+            cursor: pointer;
+            transition: transform 260ms ease, border-color 260ms ease, background 260ms ease;
+        }
+
+        .task-item:hover { transform: translateY(-8px); border-color: rgba(255, 49, 72, 0.48); background: rgba(18, 26, 48, 0.92); }
+        .task-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .task-index { color: var(--soft); font-size: 0.82rem; font-weight: 900; letter-spacing: 0.12em; }
+        .task-checkbox { width: 24px; height: 24px; accent-color: var(--red); cursor: pointer; transition: transform 180ms ease; }
+        .task-checkbox:checked { transform: scale(1.18); }
+        .task-text { color: var(--text); font-size: 1.12rem; font-weight: 900; line-height: 1.34; }
+        .task-note { color: var(--soft); font-size: 0.88rem; line-height: 1.55; }
+
+        /* Daily Tasks */
+        .daily-section { background: radial-gradient(circle at 16% 80%, rgba(88, 213, 255, 0.12), transparent 28%); }
+
+        .daily-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+            gap: clamp(28px, 5vw, 64px);
+            align-items: start;
+        }
+
+        .daily-card { padding: clamp(26px, 4vw, 42px); border-radius: var(--radius-lg); }
+
+        .daily-list { display: grid; gap: 14px; }
+
+        .daily-item {
+            display: grid;
+            grid-template-columns: auto 1fr auto auto;
+            gap: 16px;
+            align-items: center;
+            min-height: 72px;
+            padding: 16px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, rgba(88, 213, 255, 0.1), rgba(255, 255, 255, 0.045));
+            transition: transform 230ms ease, border-color 230ms ease, background 230ms ease;
+        }
+
+        .daily-item:hover {
+            transform: translateX(8px);
+            border-color: rgba(88, 213, 255, 0.42);
+            background: linear-gradient(135deg, rgba(88, 213, 255, 0.16), rgba(255, 255, 255, 0.07));
+        }
+
+        .daily-item input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--cyan); cursor: pointer; }
+        .daily-text { color: var(--text); font-weight: 850; }
+        .daily-time { color: var(--soft); font-size: 0.82rem; font-weight: 800; }
+
+        .daily-delete-btn {
+            width: 28px; height: 28px;
+            display: grid; place-items: center;
+            border: 1px solid rgba(255, 49, 72, 0.3);
+            border-radius: 50%;
+            background: rgba(255, 49, 72, 0.1);
+            color: var(--red);
+            font-size: 1rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 200ms ease, background 200ms ease, transform 200ms ease;
+            line-height: 1;
+        }
+
+        .daily-item:hover .daily-delete-btn { opacity: 1; }
+        .daily-delete-btn:hover { background: rgba(255, 49, 72, 0.28); transform: scale(1.12); }
+
+        .daily-stat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+
+        .stat-box { padding: 18px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.06); }
+        .stat-number { display: block; color: var(--green); font-size: 2rem; font-weight: 900; line-height: 1; }
+        .stat-label { display: block; margin-top: 8px; color: var(--soft); font-size: 0.85rem; font-weight: 800; }
+
+        /* Add Task Panel */
+        .add-task-panel {
+            margin-top: 28px;
+            padding: 24px;
+            border: 1px solid rgba(88, 213, 255, 0.22);
+            border-radius: var(--radius-md);
+            background: rgba(88, 213, 255, 0.06);
+        }
+
+        .add-task-panel h3 {
+            color: var(--cyan);
+            font-size: 0.82rem;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .add-task-panel h3::before {
+            content: "";
+            width: 28px; height: 2px;
+            border-radius: 999px;
+            background: var(--cyan);
+            box-shadow: 0 0 16px rgba(88, 213, 255, 0.6);
+        }
+
+        .add-task-fields { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+
+        .add-task-inputs { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+
+        .add-task-input {
+            height: 48px;
+            padding: 0 16px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 200ms ease, background 200ms ease;
+        }
+
+        .add-task-input::placeholder { color: var(--soft); }
+
+        .add-task-input:focus {
+            border-color: rgba(88, 213, 255, 0.6);
+            background: rgba(88, 213, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(88, 213, 255, 0.1);
+        }
+
+        .add-task-time {
+            width: 90px;
+        }
+
+        .add-task-btn {
+            height: 48px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: var(--radius-sm);
+            background: var(--cyan);
+            color: #05060a;
+            font-weight: 900;
+            font-size: 0.92rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 200ms ease, background 200ms ease;
+        }
+
+        .add-task-btn:hover { transform: translateY(-2px); background: #7de3ff; }
+        .add-task-btn:active { transform: scale(0.97); }
+
+        .add-task-error {
+            margin-top: 8px;
+            color: #ff8c9a;
+            font-size: 0.82rem;
+            font-weight: 700;
+            min-height: 18px;
+        }
+
+        /* Contact */
+        .contact-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 0.92fr) minmax(320px, 520px);
+            gap: clamp(32px, 6vw, 80px);
+            align-items: center;
+        }
+
+        .contact-card { padding: clamp(26px, 4vw, 42px); border-radius: var(--radius-lg); }
+        .contact-form { display: grid; gap: 16px; }
+        .field-group { display: grid; gap: 8px; }
+        .field-group label { color: var(--muted); font-size: 0.88rem; font-weight: 800; }
+
+        .field-group input, .field-group textarea {
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--radius-sm);
+            outline: none;
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.065);
+            transition: border-color 220ms ease, box-shadow 220ms ease, background 220ms ease;
+        }
+
+        .field-group input { height: 54px; padding: 0 16px; }
+        .field-group textarea { min-height: 140px; padding: 16px; resize: vertical; }
+
+        .field-group input:focus, .field-group textarea:focus {
+            border-color: rgba(255, 49, 72, 0.74);
+            background: rgba(255, 255, 255, 0.095);
+            box-shadow: 0 0 0 4px rgba(255, 49, 72, 0.12);
+        }
+
+        .error-message { min-height: 18px; color: #ff8c9a; font-size: 0.82rem; font-weight: 700; }
+
+        /* Footer */
+        .site-footer { display: grid; place-items: center; min-height: 170px; padding: 38px 20px; color: var(--muted); background: #030409; text-align: center; }
+        .site-footer p { font-size: 0.95rem; line-height: 1.7; }
+        .site-footer a { color: var(--text); font-weight: 900; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 5px; }
+
+        @media (max-width: 1040px) {
+            .task-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .task-item:last-child { grid-column: span 2; }
+        }
+
+        @media (max-width: 860px) {
+            .top-nav { align-items: flex-start; border-radius: 24px; flex-direction: column; padding: 14px; }
+            .nav-links { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+            .nav-links a { padding: 10px 8px; font-size: 0.78rem; text-align: center; }
+            .section { padding-top: 150px; }
+            .home-layout, .daily-layout, .contact-layout { grid-template-columns: 1fr; }
+            .hero-card { min-height: 360px; }
+            .task-header { align-items: flex-start; flex-direction: column; }
+        }
+
+        @media (max-width: 620px) {
+            .site-shell { width: min(100% - 28px, 1180px); }
+            .logo { font-size: 0.88rem; }
+            .section { min-height: auto; padding: 144px 0 76px; }
+            .hero-quote { font-size: clamp(2.15rem, 13vw, 4.2rem); }
+            .task-list, .daily-stat { grid-template-columns: 1fr; }
+            .task-item:last-child { grid-column: auto; }
+            .daily-item { grid-template-columns: auto 1fr auto; }
+            .daily-time { display: none; }
+            .add-task-inputs { grid-template-columns: 1fr; }
+            .add-task-time { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-nav">
+        <a class="logo" href="#home" aria-label="Student Productivity Home">
+            <span class="logo-mark">S</span>
+            <span>Student Productivity</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+            <a href="#home">Home</a>
+            <a href="#tasks">Tasks</a>
+            <a href="#daily-tasks">Daily Tasks</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Home -->
+        <section class="section home-section" id="home">
+            <div class="site-shell home-layout">
+                <div class="hero-content">
+                    <p class="section-label">Study mode online</p>
+                    <h1 class="hero-quote">When the world shoves you around, you've just gotta stand up and shove back. It's not like somebody's gonna save you if you start babbling excuses</h1>
+                    <p class="hero-subtitle">A sharp single-page productivity space for students who want their day to feel focused, modern, and intentional.</p>
+                    <div class="hero-actions">
+                        <a class="redirect-button" href="#tasks">Open Tasks</a>
+                        <a class="secondary-link" href="#contact">Contact</a>
+                    </div>
+                </div>
+                <aside class="hero-card glass-panel" aria-label="Focus progress card">
+                    <div class="focus-widget">
+                        <div>
+                            <p class="section-label">Focus</p>
+                            <div class="focus-number">05</div>
+                            <p class="focus-caption">Five priority actions can turn a messy day into something clean, visible, and complete.</p>
+                        </div>
+                        <div class="focus-lines" aria-hidden="true">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- Tasks -->
+        <section class="section tasks-section" id="tasks">
+            <div class="site-shell task-board">
+                <div class="task-header">
+                    <div>
+                        <p class="section-label">Priority list</p>
+                        <h2 class="section-title">Tasks</h2>
+                    </div>
+                    <p class="section-copy">Choose a task, commit to the click, and jump into the energy that keeps the work moving.</p>
+                </div>
+                <div class="task-list">
+                    <label class="task-item">
+                        <span class="task-top"><span class="task-index">TASK 01</span><input class="task-checkbox" type="checkbox"></span>
+                        <span class="task-text">Revise one difficult chapter</span>
+                        <span class="task-note">Attack the hardest topic before the day gets noisy.</span>
+                    </label>
+                    <label class="task-item">
+                        <span class="task-top"><span class="task-index">TASK 02</span><input class="task-checkbox" type="checkbox"></span>
+                        <span class="task-text">Finish pending assignment</span>
+                        <span class="task-note">Draft first, polish later, submit with confidence.</span>
+                    </label>
+                    <label class="task-item">
+                        <span class="task-top"><span class="task-index">TASK 03</span><input class="task-checkbox" type="checkbox"></span>
+                        <span class="task-text">Practice ten problems</span>
+                        <span class="task-note">Keep the repetition tight and the feedback quick.</span>
+                    </label>
+                    <label class="task-item">
+                        <span class="task-top"><span class="task-index">TASK 04</span><input class="task-checkbox" type="checkbox"></span>
+                        <span class="task-text">Read notes for thirty minutes</span>
+                        <span class="task-note">Small reading blocks stack into serious recall.</span>
+                    </label>
+                    <label class="task-item">
+                        <span class="task-top"><span class="task-index">TASK 05</span><input class="task-checkbox" type="checkbox"></span>
+                        <span class="task-text">Plan tomorrow before sleep</span>
+                        <span class="task-note">Close the day with direction, not guesswork.</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily Tasks -->
+        <section class="section daily-section" id="daily-tasks">
+            <div class="site-shell daily-layout">
+                <div class="daily-copy">
+                    <p class="section-label">Routine board</p>
+                    <h2 class="section-title">Daily Tasks</h2>
+                    <p class="section-copy">A calmer checklist for repeatable habits. This section uses a lighter cyan accent so it feels separate from the priority task board.</p>
+                </div>
+                <div>
+                    <div class="daily-card glass-panel">
+                        <div class="daily-list" id="dailyList">
+                            <label class="daily-item">
+                                <input type="checkbox">
+                                <span class="daily-text">Wake up and make the bed</span>
+                                <span class="daily-time">06:30</span>
+                                <button class="daily-delete-btn" aria-label="Delete task" onclick="deleteDaily(this)">&#x2715;</button>
+                            </label>
+                            <label class="daily-item">
+                                <input type="checkbox">
+                                <span class="daily-text">Review class schedule</span>
+                                <span class="daily-time">07:15</span>
+                                <button class="daily-delete-btn" aria-label="Delete task" onclick="deleteDaily(this)">&#x2715;</button>
+                            </label>
+                            <label class="daily-item">
+                                <input type="checkbox">
+                                <span class="daily-text">Drink water and stretch</span>
+                                <span class="daily-time">08:00</span>
+                                <button class="daily-delete-btn" aria-label="Delete task" onclick="deleteDaily(this)">&#x2715;</button>
+                            </label>
+                            <label class="daily-item">
+                                <input type="checkbox">
+                                <span class="daily-text">Clean desk for study</span>
+                                <span class="daily-time">17:30</span>
+                                <button class="daily-delete-btn" aria-label="Delete task" onclick="deleteDaily(this)">&#x2715;</button>
+                            </label>
+                            <label class="daily-item">
+                                <input type="checkbox">
+                                <span class="daily-text">Write a two-line reflection</span>
+                                <span class="daily-time">22:00</span>
+                                <button class="daily-delete-btn" aria-label="Delete task" onclick="deleteDaily(this)">&#x2715;</button>
+                            </label>
+                        </div>
+                        <div class="daily-stat">
+                            <div class="stat-box"><span class="stat-number" id="statCount">5</span><span class="stat-label">Daily anchors</span></div>
+                            <div class="stat-box"><span class="stat-number">1%</span><span class="stat-label">Better each day</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Add Task Panel -->
+                    <div class="add-task-panel">
+                        <h3>Add new task</h3>
+                        <div class="add-task-fields">
+                            <div class="add-task-inputs">
+                                <input
+                                    class="add-task-input"
+                                    id="newTaskText"
+                                    type="text"
+                                    placeholder="Task description..."
+                                    maxlength="60"
+                                    onkeydown="if(event.key==='Enter') addDaily()"
+                                >
+                                <input
+                                    class="add-task-input add-task-time"
+                                    id="newTaskTime"
+                                    type="time"
+                                    value="09:00"
+                                >
+                            </div>
+                            <button class="add-task-btn" onclick="addDaily()">+ Add</button>
+                        </div>
+                        <p class="add-task-error" id="addTaskError"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section class="section contact-section" id="contact">
+            <div class="site-shell contact-layout">
+                <div>
+                    <p class="section-label">Contact</p>
+                    <h2 class="section-title">Send a focus signal.</h2>
+                    <p class="section-copy">Use the form to check basic validation. Fill everything in correctly and hit submit.</p>
+                </div>
+                <div class="contact-card glass-panel">
+                    <form class="contact-form" id="contactForm" novalidate>
+                        <div class="field-group">
+                            <label for="name">Name</label>
+                            <input id="name" name="name" type="text" placeholder="Enter your name">
+                            <span class="error-message" id="nameError"></span>
+                        </div>
+                        <div class="field-group">
+                            <label for="email">Email</label>
+                            <input id="email" name="email" type="email" placeholder="Enter your email">
+                            <span class="error-message" id="emailError"></span>
+                        </div>
+                        <div class="field-group">
+                            <label for="message">Message</label>
+                            <textarea id="message" name="message" placeholder="Write your message"></textarea>
+                            <span class="error-message" id="messageError"></span>
+                        </div>
+                        <button class="redirect-button" type="submit">Submit Message</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>
+            Inspired by
+            <a href="https://www.takumidelhi.com/" target="_blank" rel="noopener noreferrer">https://www.takumidelhi.com/</a>
+        </p>
+    </footer>
+
+    <script>
+        /* Section fade-in + active nav */
+        const sections = document.querySelectorAll(".section");
+        const navLinks = document.querySelectorAll(".nav-links a");
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add("is-visible");
+                navLinks.forEach((link) => {
+                    link.classList.toggle("active-link", link.getAttribute("href") === `#${entry.target.id}`);
+                });
+            });
+        }, { threshold: 0.35 });
+        sections.forEach((s) => sectionObserver.observe(s));
+
+        /* Daily tasks — add */
+        function addDaily() {
+            const textInput = document.getElementById("newTaskText");
+            const timeInput = document.getElementById("newTaskTime");
+            const errorEl  = document.getElementById("addTaskError");
+            const text = textInput.value.trim();
+            const time = timeInput.value;
+
+            errorEl.textContent = "";
+            if (text.length < 3) {
+                errorEl.textContent = "Please enter at least 3 characters.";
+                textInput.focus();
+                return;
+            }
+
+            const label = document.createElement("label");
+            label.className = "daily-item";
+            label.style.animation = "none";
+            label.innerHTML = `
+                <input type="checkbox">
+                <span class="daily-text">${escapeHtml(text)}</span>
+                <span class="daily-time">${time || ""}</span>
+                <button class="daily-delete-btn" aria-label="Delete task" onclick="deleteDaily(this)">&#x2715;</button>
+            `;
+            document.getElementById("dailyList").appendChild(label);
+            updateStatCount();
+            textInput.value = "";
+            timeInput.value = "09:00";
+            textInput.focus();
+        }
+
+        /* Daily tasks — delete */
+        function deleteDaily(btn) {
+            btn.closest(".daily-item").remove();
+            updateStatCount();
+        }
+
+        /* Update anchor count */
+        function updateStatCount() {
+            const count = document.getElementById("dailyList").querySelectorAll(".daily-item").length;
+            document.getElementById("statCount").textContent = count;
+        }
+
+        /* Sanitize user input */
+        function escapeHtml(str) {
+            return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+        }
+
+        /* Contact form validation */
+        const contactForm = document.getElementById("contactForm");
+        function clearErrors() {
+            ["nameError","emailError","messageError"].forEach(id => document.getElementById(id).textContent = "");
+        }
+        function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+        contactForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            clearErrors();
+            const name    = document.getElementById("name").value.trim();
+            const email   = document.getElementById("email").value.trim();
+            const message = document.getElementById("message").value.trim();
+            let valid = true;
+
+            if (name.length < 2) { document.getElementById("nameError").textContent = "Please enter at least 2 characters."; valid = false; }
+            if (!isValidEmail(email)) { document.getElementById("emailError").textContent = "Please enter a valid email address."; valid = false; }
+            if (message.length < 8) { document.getElementById("messageError").textContent = "Please write at least 8 characters."; valid = false; }
+
+            if (valid) {
+                contactForm.innerHTML = '<p style="color:#6dffb4;font-weight:900;font-size:1.1rem;padding:18px 0">&#10003; Message sent! We\'ll be in touch.</p>';
+            }
+        });
+    </script>
+</body>
+</html>
